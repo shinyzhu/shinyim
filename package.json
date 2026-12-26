@@ -4,9 +4,10 @@
   "type": "module",
   "private": true,
   "scripts": {
-    "dev": "wrangler dev",
-    "deploy": "wrangler deploy",
-    "preview": "wrangler dev --remote"
+    "dev": "node scripts/compile-blog.mjs && wrangler dev",
+    "deploy": "node scripts/compile-blog.mjs && wrangler deploy",
+    "preview": "wrangler dev --remote",
+    "compile-blog": "node scripts/compile-blog.mjs"
   },
   "devDependencies": {
     "@cloudflare/workers-types": "^4.20260228.1",

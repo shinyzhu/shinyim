@@ -2,7 +2,7 @@ import { Hono } from "hono";
 import { api } from "./api";
 import { blog } from "./blog";
 import { collections } from "./data/collections";
-import { getSortedPosts } from "./data/posts";
+import { getSortedPosts } from "./data/generated-posts";
 import { layout } from "./layout";
 
 const app = new Hono();

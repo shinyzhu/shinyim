@@ -1,8 +1,8 @@
 import { Hono } from "hono";
 import type { Context } from "hono";
 import { layout } from "../layout";
-import { getSortedPosts, getAllTags } from "../data/posts";
-import type { BlogPostWithContent } from "./types";
+import { getSortedPosts, getAllTags } from "../data/generated-posts";
+import type { GeneratedPost } from "../data/generated-posts";
 import { formatDate } from "./post-utils";
 
 const app = new Hono();
@@ -274,7 +274,7 @@ app.get("/", (c: Context) => {
   // Build post cards
   const postCards = allPosts
     .map(
-      (p: BlogPostWithContent) => `
+      (p: GeneratedPost) => `
       <article class="post-card" data-tags="${p.tags.join(",")}">
         <div class="post-cover ${p.cover ? `cover-${p.cover}` : "cover-default"}"></div>
         <a href="/blog/${p.slug}">
@@ -323,14 +323,14 @@ app.get("/", (c: Context) => {
 app.get("/:slug", (c: Context) => {
   const slug = c.req.param("slug");
   const allPosts = getSortedPosts();
-  const post = allPosts.find((p: BlogPostWithContent) => p.slug === slug);
+  const post = allPosts.find((p: GeneratedPost) => p.slug === slug);
 
   if (!post) {
     return c.notFound();
   }
 
   // Previous / next navigation
-  const idx = allPosts.findIndex((p: BlogPostWithContent) => p.slug === slug);
+  const idx = allPosts.findIndex((p: GeneratedPost) => p.slug === slug);
   const prevPost = idx > 0 ? allPosts[idx - 1] : null;
   const nextPost = idx < allPosts.length - 1 ? allPosts[idx + 1] : null;
 

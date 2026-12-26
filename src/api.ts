@@ -1,6 +1,6 @@
 import { Hono } from "hono";
 import { collections } from "./data/collections";
-import { posts as allPosts } from "./data/posts";
+import { posts as allPosts, getSortedPosts as getSortedAllPosts } from "./data/generated-posts";
 
 export const api = new Hono();
 
@@ -18,15 +18,13 @@ api.get("/collections", (c) => {
 // GET /api/posts — return all posts (optional ?tag=X)
 api.get("/posts", (c) => {
   const tag = c.req.query("tag");
-  let data = [...allPosts].sort(
-    (a, b) => new Date(b.date).getTime() - new Date(a.date).getTime()
-  );
+  let data = getSortedAllPosts();
   if (tag) {
     data = data.filter((p) => p.tags.map((t) => t.toLowerCase()).includes(tag.toLowerCase()));
   }
   // Expose metadata only (no HTML content) for listing
   return c.json({
-    data: data.map(({ content: _, rawMarkdown: __, ...rest }) => rest),
+    data: data.map(({ content: _, ...rest }) => rest),
     total: data.length,
   });
 });
