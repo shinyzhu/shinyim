@@ -1,14 +1,28 @@
 import { Hono } from "hono";
 import { api } from "./api";
+import { blog } from "./blog";
 import { collections } from "./data/collections";
+import { getSortedPosts } from "./data/posts";
 import { layout } from "./layout";
 
 const app = new Hono();
 
-// Pages
+// ── Blog routes ───────────────────────────────────────────────────────
+app.route("/blog", blog);
+
+// ── Pages ─────────────────────────────────────────────────────────────
 app.get("/", (c) => {
   const categories = [...new Set(collections.map((item) => item.category))];
+  const recentPosts = getSortedPosts().slice(0, 3);
 
+  // Build navigation
+  const navLinks = `
+    <a href="/" class="nav-link active">Home</a>
+    <a href="/blog" class="nav-link">Blog</a>
+    <a href="/api/health" class="nav-link" style="padding:0.35rem;">&#9889;</a>
+  `;
+
+  // Filter buttons for collections
   const filterButtons = categories
     .map(
       (cat) =>
@@ -16,6 +30,7 @@ app.get("/", (c) => {
     )
     .join("");
 
+  // Collection cards
   const cards = collections
     .map(
       (item) => `
@@ -30,8 +45,24 @@ app.get("/", (c) => {
     )
     .join("");
 
+  // Recent post cards
+  const recentCards = recentPosts.map(
+    (p) => `
+    <article class="post-preview" style="animation: cardIn 0.4s ease backwards; animation-delay: ${Math.random() * 0.15}s">
+      <div class="post-cover-bar" style="background: linear-gradient(90deg, #6e56cf, #00d4aa); height:3px; border-radius:2px; margin-bottom:0.75rem;"></div>
+      <a href="/blog/${p.slug}" style="display:block;">
+        <h3 style="font-size:0.95rem; font-weight:600; margin-bottom:0.25rem;">${p.title}</h3>
+      </a>
+      <div style="color:#7d8590; font-size:0.75rem; margin-bottom:0.4rem;">
+        ${p.date.replace(/-/g, "/")} &#9670; ${p.readingTime || 5} min read
+      </div>
+      <p style="font-size:0.8rem; color:#a0aab4; display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden; line-height:1.5;">${p.summary}</p>
+    </article>`
+  ).join("");
+
   const body = `
     <main>
+      <!-- Hero -->
       <section class="hero">
         <div class="avatar-wrapper">
           <img src="https://github.com/shinyzhu.png" alt="avatar" class="avatar" />
@@ -66,6 +97,7 @@ app.get("/", (c) => {
         </div>
       </section>
 
+      <!-- Collections -->
       <section class="collections" id="collections">
         <div class="section-header">
           <h2>Collections</h2>
@@ -77,6 +109,17 @@ app.get("/", (c) => {
         </div>
         <div class="grid" id="collection-grid">
           ${cards}
+        </div>
+      </section>
+
+      <!-- Latest Blog Posts -->
+      <section class="blog-preview" id="latest-blog">
+        <div class="section-header">
+          <h2>Latest Posts</h2>
+          <a href="/blog" class="view-all">View all &rarr;</a>
+        </div>
+        <div class="grid grid-preview">
+          ${recentCards}
         </div>
       </section>
     </main>
@@ -106,12 +149,29 @@ app.get("/", (c) => {
           });
         });
       });
+
+      // Post tag filter for blog listing page
+      const tagsBar = document.querySelector('.tags-bar');
+      if (tagsBar) {
+        tagsBar.addEventListener('click', e => {
+          const btn = e.target.closest('.tag-btn');
+          if (!btn) return;
+          tagsBar.querySelectorAll('.tag-btn').forEach(b => b.classList.remove('active'));
+          btn.classList.add('active');
+          const tag = btn.dataset.tag;
+          document.querySelectorAll('.post-card').forEach(card => {
+            const tags = card.dataset.tags || '';
+            const match = tag === 'all' || tags.split(',').includes(tag);
+            card.style.display = match ? '' : 'none';
+          });
+        });
+      }
     </script>`;
 
-  return c.html(layout("shinyim — Collections", body));
+  return c.html(layout("shinyim — Personal Site", body));
 });
 
-// API routes
+// ── API routes ────────────────────────────────────────────────────────
 app.route("/api", api);
 
 export default app;

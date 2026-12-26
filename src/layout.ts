@@ -1,4 +1,4 @@
-export function layout(title: string, body: string): string {
+export function layout(title: string, body: string, extraCSS?: string): string {
   return `<!DOCTYPE html>
 <html lang="en">
 <head>
@@ -96,10 +96,30 @@ export function layout(title: string, body: string): string {
     a { color: var(--accent-light); text-decoration: none; transition: color 0.2s; }
     a:hover { color: var(--cyan); }
 
+    /* Nav */
+    nav {
+      display: flex; justify-content: space-between; align-items: center;
+      max-width: 960px; margin: 0 auto; padding: 1.5rem 1.5rem 0;
+    }
+    .nav-brand {
+      font-size: 1.1rem; font-weight: 700;
+      background: linear-gradient(135deg, #e6edf3, #9b8afb);
+      -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text;
+    }
+    .nav-links { display: flex; gap: 1rem; }
+    .nav-link {
+      color: #7d8590; font-size: 0.85rem; font-weight: 500;
+      padding: 0.35rem 0.75rem; border-radius: 8px;
+      transition: all 0.25s;
+    }
+    .nav-link:hover, .nav-link.active {
+      color: #e6edf3; background: rgba(255,255,255,0.06);
+    }
+
     /* Hero */
     .hero {
       text-align: center;
-      padding: 5rem 1.5rem 2rem;
+      padding: 3rem 1.5rem 2rem;
       position: relative;
     }
     .avatar-wrapper {
@@ -327,7 +347,7 @@ export function layout(title: string, body: string): string {
     }
 
     /* Card appear animation */
-    .card {
+    .card, .post-preview {
       animation: cardIn 0.5s ease backwards;
     }
     @keyframes cardIn {
@@ -337,12 +357,9 @@ export function layout(title: string, body: string): string {
 
     /* Footer */
     footer {
-      text-align: center;
-      padding: 2.5rem 1rem;
-      color: var(--text-muted);
-      font-size: 0.8rem;
-      border-top: 1px solid var(--border);
-      backdrop-filter: blur(10px);
+      text-align: center; padding: 2.5rem 1rem;
+      color: var(--text-muted); font-size: 0.8rem;
+      border-top: 1px solid var(--border); backdrop-filter: blur(10px);
     }
     footer a { color: var(--accent-light); }
 
@@ -355,28 +372,80 @@ export function layout(title: string, body: string): string {
     }
     ::-webkit-scrollbar-thumb:hover { background: rgba(255,255,255,0.2); }
 
+    /* Blog preview on homepage */
+    .blog-preview {
+      max-width: 1040px; margin: 0 auto;
+      padding: 0 1.5rem 3rem;
+    }
+    .section-header {
+      display: flex; align-items: center; gap: 0.75rem;
+      margin-bottom: 1.25rem;
+    }
+    .section-header h2 { font-size: 1.35rem; font-weight: 700; }
+    .section-line {
+      flex: 1; height: 1px;
+      background: linear-gradient(to right, var(--border), transparent);
+    }
+    .view-all {
+      color: var(--accent-light); font-size: 0.85rem; font-weight: 500;
+      padding: 0.35rem 0.5rem; border-radius: 6px;
+      transition: all 0.25s;
+    }
+    .view-all:hover {
+      color: var(--cyan); background: rgba(0,212,170,0.06);
+    }
+    .grid-preview {
+      grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+      gap: 1.25rem;
+    }
+    .post-preview {
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: var(--radius); padding: 1.25rem;
+      transition: all 0.35s cubic-bezier(0.34, 1.56, 0.64, 1);
+      backdrop-filter: blur(12px); position: relative; overflow: hidden;
+    }
+    .post-preview::before {
+      content: ''; position: absolute; inset: 0;
+      border-radius: inherit;
+      background: radial-gradient(circle at var(--mouse-x, 50%) var(--mouse-y, 50%), rgba(255,255,255,0.06), transparent 60%);
+      opacity: 0; transition: opacity 0.3s; pointer-events: none;
+    }
+    .post-preview:hover::before { opacity: 1; }
+    .post-preview:hover {
+      border-color: var(--border-hover);
+      transform: translateY(-3px);
+      box-shadow: 0 15px 35px rgba(0,0,0,0.25), 0 0 25px var(--accent-glow);
+    }
+    .post-preview h3 {
+      font-size: 0.95rem; font-weight: 600; margin-bottom: 0.35rem;
+      color: var(--text);
+    }
+    .post-preview h3:hover { color: var(--accent-light); }
+
     @media (max-width: 640px) {
+      nav { padding: 1rem 1rem 0; }
+      .nav-brand, .nav-link { font-size: 0.9rem; }
       .hero { padding: 3rem 1rem 1.5rem; }
       .hero h1 { font-size: 1.75rem; }
       .avatar { width: 88px; height: 88px; }
-      .grid { grid-template-columns: 1fr; }
+      .grid, .grid-preview { grid-template-columns: 1fr; }
       .social-links { gap: 0.4rem; }
       .social-link { padding: 0.35rem 0.7rem; font-size: 0.75rem; }
     }
-  </style>
+  </style>${extraCSS ? '\n  <style>\n' + extraCSS + '\n  </style>' : ''}
 </head>
 <body>
   <div class="bg-mesh"><div class="bg-orb"></div></div>
   <div class="bg-noise"></div>
   ${body}
   <script>
-    // Card spotlight effect
-    document.querySelectorAll('.card').forEach((card, i) => {
-      card.style.animationDelay = (i * 0.06) + 's';
-      card.addEventListener('mousemove', e => {
-        const rect = card.getBoundingClientRect();
-        card.style.setProperty('--mouse-x', ((e.clientX - rect.left) / rect.width * 100) + '%');
-        card.style.setProperty('--mouse-y', ((e.clientY - rect.top) / rect.height * 100) + '%');
+    // Card & post spotlight effect
+    document.querySelectorAll('.card, .post-preview').forEach((el, i) => {
+      el.style.animationDelay = (i * 0.06) + 's';
+      el.addEventListener('mousemove', e => {
+        const rect = el.getBoundingClientRect();
+        el.style.setProperty('--mouse-x', ((e.clientX - rect.left) / rect.width * 100) + '%');
+        el.style.setProperty('--mouse-y', ((e.clientY - rect.top) / rect.height * 100) + '%');
       });
     });
   </script>
